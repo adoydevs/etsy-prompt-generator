@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintVow — Etsy Listing Prompt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-2: #F2F1EC;
+  --text: #161613;
+  --text-2: #6A6963;
+  --text-3: #9E9D96;
+  --border: rgba(22,22,19,0.10);
+  --border-2: rgba(22,22,19,0.22);
+  --accent: #07916B;
+  --accent-bg: rgba(7,145,107,0.08);
+  --accent-border: rgba(7,145,107,0.35);
+  --yellow: #FEC80E;
+  --success: #07916B;
+  --danger: #B23A3A;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13120F;
+    --surface: #1C1B17;
+    --surface-2: #25231E;
+    --text: #EFEDE4;
+    --text-2: #9A988F;
+    --text-3: #6A6962;
+    --border: rgba(255,255,255,0.10);
+    --border-2: rgba(255,255,255,0.22);
+    --accent: #2BBF94;
+    --accent-bg: rgba(43,191,148,0.12);
+    --accent-border: rgba(43,191,148,0.40);
+    --success: #2BBF94;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* Header */
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 18px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 32px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--text);
+}
+.brand .accent { color: var(--accent); font-style: italic; }
+.subtitle {
+  font-size: 12px;
+  color: var(--text-2);
+  margin: 6px 0 0;
+  letter-spacing: 0.02em;
+}
+.meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  text-align: right;
+}
+.meta .dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* Section labels */
+.section-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label .num {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--accent);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.section-label .line {
+  flex: 1;
+  height: 0.5px;
+  background: var(--border);
+}
+
+hr.rule {
+  border: none;
+  border-top: 0.5px solid var(--border);
+  margin: 32px 0;
+}
+
+/* Product cards */
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+.card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  user-select: none;
+}
+.card:hover { border-color: var(--border-2); }
+.card.on {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-bg);
+}
+.card .name {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.3;
+}
+.card.on .name { color: var(--accent); }
+.card .sub {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.card.on .sub { color: var(--accent); opacity: 0.8; }
+
+/* Inputs */
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  background: var(--surface);
+  color: var(--text);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: border-color 0.12s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+textarea { resize: vertical; font-family: var(--font-sans); }
+
+.field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  margin-bottom: 7px;
+}
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+@media (max-width: 640px) {
+  .row-3, .row-2 { grid-template-columns: 1fr; }
+}
+
+/* Title rows */
+.title-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.title-row input { flex: 1; }
+.btn-icon {
+  flex: 0 0 auto;
+  width: 36px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+.btn-icon:hover { background: var(--surface-2); color: var(--text); }
+
+.link {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.link:hover { text-decoration: underline; }
+
+/* Add bar */
+.add-bar { display: flex; gap: 8px; }
+.add-bar input { flex: 1; }
+.btn {
+  padding: 9px 14px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  background: var(--surface);
+  color: var(--text);
+  border: 0.5px solid var(--border-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.btn:hover { background: var(--surface-2); }
+.btn-accent {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+.btn-accent:hover { opacity: 0.9; background: var(--accent); }
+
+/* Pills */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+  min-height: 4px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 11px;
+  font-size: 12px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.pill button {
+  background: none;
+  border: none;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 4px;
+}
+.pill button:hover { color: var(--danger); }
+
+/* Rule chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 6px 12px;
+  font-size: 12px;
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.12s;
+}
+.chip:hover { border-color: var(--border-2); }
+.chip.on {
+  background: var(--accent-bg);
+  border: 0.5px solid var(--accent-border);
+  color: var(--accent);
+}
+
+/* Generate */
+.gen-btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 32px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.gen-btn:hover { opacity: 0.88; }
+.gen-btn .arrow {
+  font-family: var(--font-display);
+  font-style: italic;
+  margin-left: 6px;
+}
+
+/* Output */
+#output { margin-top: 40px; display: none; }
+.output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.output-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--text);
+}
+.output-title span { color: var(--text-3); font-style: italic; }
+.output-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 0.5px solid var(--border);
+}
+.tab {
+  padding: 5px 11px;
+  font-size: 12px;
+  font-family: var(--font-sans);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.tab:hover { color: var(--text); border-color: var(--border-2); }
+.tab.active {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  font-weight: 500;
+}
+
+.outbox {
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  max-height: 480px;
+  overflow-y: auto;
+  color: var(--text);
+  margin: 0;
+}
+.outbox::-webkit-scrollbar { width: 8px; }
+.outbox::-webkit-scrollbar-track { background: transparent; }
+.outbox::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 4px; }
+
+.status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 14px;
+  letter-spacing: 0.02em;
+}
+.flash {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--success);
+  margin-top: 6px;
+  min-height: 16px;
+  letter-spacing: 0.04em;
+}
+
+/* Footer */
+.footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 0.5px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  text-align: center;
+}
+.footer .brand-mini { color: var(--accent); font-style: italic; font-family: var(--font-display); text-transform: none; letter-spacing: 0; }
+
+.intro {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0 0 32px;
+  max-width: 600px;
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <h1 class="brand">PrintVow <span class="accent">/ listing engine</span></h1>
+      <p class="subtitle">Batch-unique Etsy listing prompt generator for custom promotional products</p>
+    </div>
+    <div class="meta">
+      <div><span class="dot"></span>Operator build v2</div>
+      <div style="margin-top:4px">9 products · 8 rules · strict audit</div>
+    </div>
+  </header>
+
+  <p class="intro">Feed in competitor titles, keywords, niches. Generate N×M publish-ready listing prompts that are guaranteed unique from each other across title, tags, hook, and angle.</p>
+
+  <!-- 1. Products -->
+  <div class="section-label"><span class="num">01</span>Select products<span class="line"></span></div>
+  <div id="prods" class="prod-grid"></div>
+
+  <hr class="rule">
+
+  <!-- 2. Titles -->
+  <div class="section-label"><span class="num">02</span>Competitor listing titles<span class="line"></span></div>
+  <div id="titles"></div>
+  <button type="button" class="link" id="addtitle">+ Add another title</button>
+
+  <hr class="rule">
+
+  <!-- 3. Keywords -->
+  <div class="section-label"><span class="num">03</span>Etsy suggested keywords<span class="line"></span></div>
+  <div class="add-bar">
+    <input type="text" id="kw-inp" placeholder="e.g. wedding can cooler">
+    <button type="button" class="btn" id="kw-add">Add</button>
+  </div>
+  <div id="kws" class="pills"></div>
+
+  <hr class="rule">
+
+  <!-- 4. Niches -->
+  <div class="section-label"><span class="num">04</span>Targeted niches / events<span class="line"></span></div>
+  <div class="add-bar">
+    <input type="text" id="n-inp" placeholder="e.g. bachelorette party">
+    <button type="button" class="btn" id="n-add">Add</button>
+  </div>
+  <div id="niches" class="pills"></div>
+
+  <hr class="rule">
+
+  <!-- 5. Listing details -->
+  <div class="section-label"><span class="num">05</span>Listing details<span class="line"></span></div>
+
+  <div class="row-3">
+    <div class="field">
+      <label>Listings per product</label>
+      <input type="number" id="qty" value="3" min="1" max="20">
+    </div>
+    <div class="field">
+      <label>MOQ</label>
+      <input type="text" id="moq" value="10pcs">
+    </div>
+    <div class="field">
+      <label>Production time</label>
+      <input type="text" id="prod" value="4–5 business days">
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Shipping</label>
+      <input type="text" id="ship" value="USA — 3–6 days via UPS/DHL/FedEx">
+    </div>
+    <div class="field">
+      <label>Design support</label>
+      <select id="design">
+        <option>Yes — free in-house design team included</option>
+        <option>Upload your own artwork (print-ready files)</option>
+        <option>Design service available for additional fee</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row-2">
+    <div class="field">
+      <label>Price range</label>
+      <input type="text" id="price" placeholder="e.g. Depends on qty and size">
+    </div>
+    <div class="field">
+      <label>Customisation options</label>
+      <input type="text" id="cust" value="custom logo, name, text, color, size">
+    </div>
+  </div>
+
+  <hr class="rule">
+
+  <!-- 6. Rules -->
+  <div class="section-label"><span class="num">06</span>Uniqueness rules<span class="line"></span></div>
+  <div id="rules" class="chips"></div>
+
+  <hr class="rule">
+
+  <!-- 7. Context -->
+  <div class="section-label"><span class="num">07</span>Additional context<span class="line"></span></div>
+  <textarea id="extra" rows="3" placeholder="e.g. We have 4.9 stars on our previous shop. Main competitor weakness is slow shipping. Prioritise wedding and graduation season."></textarea>
+
+  <button type="button" class="gen-btn" id="go">Generate listing prompts<span class="arrow">→</span></button>
+
+  <!-- Output -->
+  <section id="output">
+    <div class="output-head">
+      <h2 class="output-title">Generated prompts <span id="count"></span></h2>
+      <div class="output-actions">
+        <button type="button" class="btn" id="copy-one">Copy this</button>
+        <button type="button" class="btn" id="copy-all">Copy all</button>
+        <button type="button" class="btn" id="copy-batch">Copy batch w/ instructions</button>
+        <button type="button" class="btn btn-accent" id="download">Download .txt</button>
+      </div>
+    </div>
+    <div id="tabs" class="tabs"></div>
+    <pre id="outbox" class="outbox"></pre>
+    <div id="status" class="status"></div>
+    <div id="flash" class="flash"></div>
+  </section>
+
+  <footer class="footer">
+    <span class="brand-mini">PrintVow LLC</span> · Listing engine · Data stays in your browser
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'printvow-listing-engine-v1';
+
+  const PRODUCTS = [
+    {id:'wristband',name:'Custom Silicone Wristband',sub:'Silicone / rubber',styles:['Debossed','Embossed','Printed','Color-filled','Segmented','Swirled'],materials:['Silicone']},
+    {id:'cancooler',name:'Custom Can Cooler',sub:'Neoprene / foam',styles:['Sublimation print','Screen print','Embroidered','Collapsible','Slim-can','Standard'],materials:['Neoprene','Foam','Polyester']},
+    {id:'napkins',name:'Custom Paper Napkins',sub:'Paper / tissue',styles:['Cocktail napkin','Dinner napkin','Luncheon napkin','Beverage napkin'],materials:['2-ply paper','3-ply paper','Tissue paper']},
+    {id:'tablecover',name:'Custom Table Cover',sub:'Fabric / poly',styles:['Fitted','Throw','Stretch','Spandex','Printed'],materials:['Polyester','Spandex','Non-woven fabric']},
+    {id:'enamelpin',name:'Custom Soft Enamel Pins',sub:'Metal / enamel',styles:['Soft Enamel','Hard Enamel','Die Struck','Epoxy','Glitter','Glow-in-Dark'],materials:['Zinc Alloy','Iron','Copper','Brass']},
+    {id:'pvcid',name:'Custom PVC ID Cards',sub:'PVC plastic',styles:['Full-color print','Holographic overlay','Magnetic stripe','Barcode','QR code','Frosted'],materials:['PVC','CR80 PVC','Frosted PVC']},
+    {id:'lanyard',name:'Custom Dye Sublimation Lanyards',sub:'Polyester / sublimation',styles:['Flat lanyard','Tube lanyard','Woven lanyard','Breakaway safety','Badge reel'],materials:['Polyester','Nylon','Woven polyester']},
+    {id:'totebag',name:'Custom Woven Tote Bags',sub:'Woven polypropylene',styles:['Woven PP','Non-woven','Canvas','Laminated','Grocery tote','Fashion tote'],materials:['Woven polypropylene','Non-woven PP','Canvas','Laminated PP']},
+    {id:'balloon',name:'Custom Latex Balloons',sub:'Latex / print',styles:['Screen printed','Custom color','Metallic','Pastel','Confetti-filled','Giant'],materials:['Natural latex','Foil']}
+  ];
+
+  const DEFAULT_RULES = [
+    {text:'title structure and keyword order must differ', on:true},
+    {text:'all 13 Etsy tags must be unique — zero repeated tags across all listings in this batch', on:true},
+    {text:'description opening hook and angle must differ', on:true},
+    {text:'primary focus keyword must be different per listing', on:true},
+    {text:'buyer persona addressed must differ (e.g. bride vs HR manager vs school coordinator)', on:false},
+    {text:'thumbnail concept and visual staging direction must differ', on:false},
+    {text:'FAQ questions must differ — no repeated questions across listings', on:false},
+    {text:'urgency angle and CTA wording must differ', on:false}
+  ];
+
+  // State
+  const state = {
+    selected: new Set(),
+    kws: [],
+    niches: [],
+    rules: DEFAULT_RULES.map(r=>({...r})),
+    titles: ['',''],
+    fields: {}
+  };
+  let prompts = [];
+  let activeTab = 0;
+
+  // Load from localStorage
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (saved.selected) state.selected = new Set(saved.selected);
+    if (saved.kws) state.kws = saved.kws;
+    if (saved.niches) state.niches = saved.niches;
+    if (saved.rules) state.rules = saved.rules;
+    // Migration: old 'urls' field → 'titles' (preserves user's saved rows)
+    if (saved.titles && saved.titles.length) state.titles = saved.titles;
+    else if (saved.urls && saved.urls.length) state.titles = saved.urls;
+    if (saved.fields) state.fields = saved.fields;
+  } catch(e) {}
+
+  function save() {
+    const fields = {
+      qty: qty.value, moq: moq.value, prod: prod.value, ship: ship.value,
+      design: design.value, price: price.value, cust: cust.value, extra: extra.value
+    };
+    const titles = Array.from(titleWrap.querySelectorAll('input')).map(i=>i.value);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        selected: [...state.selected],
+        kws: state.kws,
+        niches: state.niches,
+        rules: state.rules,
+        titles, fields
+      }));
+    } catch(e) {}
+  }
+
+  // === Product cards ===
+  const prodWrap = document.getElementById('prods');
+  PRODUCTS.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.selected.has(p.id) ? ' on' : '');
+    el.innerHTML = `<div class="name"></div><div class="sub"></div>`;
+    el.querySelector('.name').textContent = p.name;
+    el.querySelector('.sub').textContent = p.sub;
+    el.onclick = () => {
+      if (state.selected.has(p.id)) { state.selected.delete(p.id); el.classList.remove('on'); }
+      else { state.selected.add(p.id); el.classList.add('on'); }
+      save();
+    };
+    prodWrap.appendChild(el);
+  });
+
+  // === Title rows ===
+  const titleWrap = document.getElementById('titles');
+  function addTitleRow(val='') {
+    const row = document.createElement('div');
+    row.className = 'title-row';
+    row.innerHTML = `<input type="text" placeholder="e.g. Personalized Wedding Can Coolers 12oz Slim Can Custom Favor"><button type="button" class="btn-icon">×</button>`;
+    const inp = row.querySelector('input');
+    inp.value = val;
+    inp.addEventListener('input', save);
+    row.querySelector('button').onclick = () => {
+      const rows = titleWrap.querySelectorAll('.title-row');
+      if (rows.length <= 1) { inp.value = ''; save(); }
+      else { row.remove(); save(); }
+    };
+    titleWrap.appendChild(row);
+  }
+  if (state.titles.length) state.titles.forEach(u => addTitleRow(u));
+  else { addTitleRow(); addTitleRow(); }
+  document.getElementById('addtitle').onclick = () => addTitleRow();
+
+  // === Keywords ===
+  const kwWrap = document.getElementById('kws');
+  const kwInp = document.getElementById('kw-inp');
+  function renderKws() {
+    kwWrap.innerHTML = '';
+    state.kws.forEach((k, i) => {
+      const p = document.createElement('span');
+      p.className = 'pill';
+      p.innerHTML = `<span></span><button type="button">×</button>`;
+      p.querySelector('span').textContent = k;
+      p.querySelector('button').onclick = () => { state.kws.splice(i,1); renderKws(); save(); };
+      kwWrap.appendChild(p);
+    });
+  }
+  function addKw() {
+    const v = kwInp.value.trim();
+    if (v) { state.kws.push(v); kwInp.value = ''; renderKws(); save(); }
+  }
+  document.getElementById('kw-add').onclick = addKw;
+  kwInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addKw(); } });
+  renderKws();
+
+  // === Niches ===
+  const nWrap = document.getElementById('niches');
+  const nInp = document.getElementById('n-inp');
+  function renderNiches() {
+    nWrap.innerHTML = '';
+    state.niches.forEach((k, i) => {
+      const p = document.createElement('span');
+      p.className = 'pill';
+      p.innerHTML = `<span></span><button type="button">×</button>`;
+      p.querySelector('span').textContent = k;
+      p.querySelector('button').onclick = () => { state.niches.splice(i,1); renderNiches(); save(); };
+      nWrap.appendChild(p);
+    });
+  }
+  function addNiche() {
+    const v = nInp.value.trim();
+    if (v) { state.niches.push(v); nInp.value = ''; renderNiches(); save(); }
+  }
+  document.getElementById('n-add').onclick = addNiche;
+  nInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addNiche(); } });
+  renderNiches();
+
+  // === Rules ===
+  const ruleWrap = document.getElementById('rules');
+  state.rules.forEach((r, i) => {
+    const c = document.createElement('div');
+    c.className = 'chip' + (r.on ? ' on' : '');
+    c.textContent = r.text;
+    c.onclick = () => {
+      state.rules[i].on = !state.rules[i].on;
+      c.classList.toggle('on');
+      save();
+    };
+    ruleWrap.appendChild(c);
+  });
+
+  // === Field refs ===
+  const qty = document.getElementById('qty');
+  const moq = document.getElementById('moq');
+  const prod = document.getElementById('prod');
+  const ship = document.getElementById('ship');
+  const design = document.getElementById('design');
+  const price = document.getElementById('price');
+  const cust = document.getElementById('cust');
+  const extra = document.getElementById('extra');
+
+  // Restore field values
+  if (state.fields.qty) qty.value = state.fields.qty;
+  if (state.fields.moq) moq.value = state.fields.moq;
+  if (state.fields.prod) prod.value = state.fields.prod;
+  if (state.fields.ship) ship.value = state.fields.ship;
+  if (state.fields.design) design.value = state.fields.design;
+  if (state.fields.price) price.value = state.fields.price;
+  if (state.fields.cust) cust.value = state.fields.cust;
+  if (state.fields.extra) extra.value = state.fields.extra;
+
+  [qty, moq, prod, ship, design, price, cust, extra].forEach(el => el.addEventListener('input', save));
+
+  // === Build prompt ===
+  function buildPrompt(listingNum, totalListings, product, niche, style, material, assignedKws, uniqueRules, shared, claimedSeedsBefore, needsSeedExpansion) {
+    const titles = shared.titles || [];
+    const priceDisplay = shared.price || 'Competitive — varies by quantity and size';
+    const hasPrice = !!shared.price;
+    const nextListing = listingNum < totalListings ? (listingNum + 1) : '[END]';
+
+    // --- FIX 5: claimed-keywords registry block ---
+    let claimedBlock = '';
+    if (claimedSeedsBefore && claimedSeedsBefore.length) {
+      claimedBlock = `PRIMARY KEYWORDS ALREADY CLAIMED IN THIS BATCH:
+`;
+      claimedSeedsBefore.forEach((s, i) => {
+        claimedBlock += `  ${i+1}. ${s}\n`;
+      });
+      claimedBlock += `
+This listing's primary keyword MUST NOT appear in the list above. If your
+best primary keyword candidate collides with a prior listing, select the
+next-best alternative and state why.
+
+`;
+    } else {
+      claimedBlock = `PRIMARY KEYWORDS ALREADY CLAIMED IN THIS BATCH:
+  (none — this is the first listing in the batch)
+
+`;
+    }
+
+    // Competitor titles block
+    let competitorIntro = '';
+    if (titles.length) {
+      competitorIntro = `COMPETITOR LISTING TITLES TO ANALYSE
+The seller has pulled the following competitor titles directly from
+Etsy search results for this niche. Treat each as verified text data —
+no fetching required. For every title analyse: targeted keywords,
+implied niche angle, style or material cues, buyer segment signals,
+and structural patterns (front-loading, modifier placement, USP).
+`;
+      titles.forEach((t, i) => { competitorIntro += `  ${i+1}. ${t}\n`; });
+      competitorIntro += '\n';
+    }
+
+    // Keywords block — handle empty/flagged case (FIX 6 tail case)
+    let kwBlock = '';
+    if (needsSeedExpansion) {
+      kwBlock = `SEED KEYWORD STATUS:
+  Requires new seed keyword — expand from niche "${niche}". The
+  supplied keyword pool was smaller than the batch size; generate
+  seed candidates by combining "${niche}" with the product type
+  "${product.name}" and the style "${style}" in Step 2.
+
+`;
+    } else if (assignedKws.length) {
+      kwBlock = `ETSY SUGGESTED KEYWORDS (seed terms — expand into related long-tail phrases):\n`;
+      assignedKws.forEach(k => { kwBlock += `  - ${k}\n`; });
+      kwBlock += '\n';
+    }
+
+    // Rules block
+    let ruleBlock = '';
+    if (uniqueRules.length) {
+      ruleBlock = `UNIQUENESS ENFORCEMENT — this listing MUST differ from every other
+listing in this batch on:
+`;
+      uniqueRules.forEach(r => {
+        const formatted = r.charAt(0).toUpperCase() + r.slice(1);
+        ruleBlock += `  - ${formatted}\n`;
+      });
+      ruleBlock += '\n';
+    }
+
+    let extraBlock = '';
+    if (shared.extra) {
+      extraBlock = `CONTEXT FROM SELLER:\n  ${shared.extra}\n\n`;
+    }
+
+    // STEP 0 — market brief (FIX 2)
+    const step0 = urls.length
+      ? `STEP 0 — MARKET BRIEF
+
+Before competitor intel, output a one-paragraph market brief covering
+all five points below, drawn from the competitor URLs provided:
+
+  - Highest-converting sub-niche inside "${niche}"
+  - Typical price band observed across the competitor URLs
+  - Most common buyer complaint theme from reviews
+  - Seasonality window for this niche (peak months, dead months)
+  - One-sentence positioning statement this listing will use to
+    differentiate from everything seen in the competitor set
+
+Label the output: "MARKET BRIEF (competitor-verified)"`
+      : `STEP 0 — MARKET BRIEF
+
+No competitor URLs supplied. Output a one-paragraph market brief from
+your own knowledge covering all five points below:
+
+  - Highest-converting sub-niche inside "${niche}"
+  - Typical price band for ${product.name} in this niche
+  - Most common buyer complaint theme you'd expect from reviews
+  - Seasonality window for this niche (peak months, dead months)
+  - One-sentence positioning statement this listing will use
+
+Label the output: "MARKET BRIEF (unverified — treat as hypothesis)"`;
+
+    // STEP 1 — competitor intel (FIX 7)
+    const step1 = urls.length
+      ? `STEP 1 — COMPETITOR INTELLIGENCE
+
+For each competitor URL above:
+  1a. Extract: exact title, top tags, price point, review count, MOQ if
+      stated, shipping speed if stated.
+  1b. Identify the top 2–3 weaknesses per competitor (e.g. high MOQ, no
+      design help, slow shipping, generic copy, no occasion targeting,
+      buyer complaints from reviews).
+  1c. Write a one-paragraph GAP SUMMARY — what none of these competitors
+      do well for the ${niche} buyer, and exactly how this listing fills
+      that gap.
+
+URL FETCH FAILURE HANDLING:
+If any URL returns incomplete data, partial content, or is inaccessible,
+state explicitly which fields could not be extracted for which URL.
+Do not fabricate competitor titles, prices, reviews, or tags.
+Proceed with Steps 2–8 using only verified data.`
+      : `STEP 1 — COMPETITOR INTELLIGENCE
+
+No competitor URLs provided. Based on your knowledge of Etsy's
+${product.name} market:
+  1a. Describe the typical competitor listing weaknesses in the ${niche}
+      segment.
+  1b. Write a one-paragraph GAP SUMMARY this listing will exploit.`;
+
+    return `You are an expert Etsy SEO strategist and conversion copywriter. Generate ONE complete, publish-ready Etsy listing for the product specified below. Every output must be unique from all other listings in this batch — no recycled titles, no shared tags, no identical hooks.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+LISTING ${listingNum} OF ${totalListings}
+Product:      ${product.name}
+Style:        ${style}
+Material:     ${material}
+Niche/Event:  ${niche}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${claimedBlock}${competitorIntro}${kwBlock}SELLER DETAILS:
+  Product:           ${product.name}
+  Style variant:     ${style}
+  Material:          ${material}
+  MOQ:               ${shared.moq}
+  Production time:   ${shared.prodTime}
+  Shipping:          ${shared.shipping}
+  Design support:    ${shared.design}
+  Price range:       ${priceDisplay}
+  Customisation:     ${shared.customOpts}
+  Target market:     USA
+  Target niche:      ${niche}
+
+${ruleBlock}${extraBlock}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DELIVERABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${step0}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+${step1}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 2 — KEYWORD STRATEGY
+
+Generate 25–30 search phrases distributed across the five structural
+patterns below. Do NOT invent volume or competition metrics — you
+cannot verify them without live Etsy data, so report only buyer intent
+stage and phrase length classification.
+
+Required patterns (aim for 5–6 phrases per pattern):
+
+  Pattern A — [occasion] + [product]
+    e.g. "${niche.toLowerCase()} ${product.name.replace(/^Custom\s+/,'').toLowerCase()}"
+  Pattern B — [quantity modifier] + [product]
+    e.g. "bulk ${product.name.replace(/^Custom\s+/,'').toLowerCase()}"
+  Pattern C — [personalization cue] + [product]
+    e.g. "personalized ${product.name.replace(/^Custom\s+/,'').toLowerCase()}"
+  Pattern D — [buyer type] + [product]
+    e.g. "bride ${product.name.replace(/^Custom\s+/,'').toLowerCase()}"
+  Pattern E — [outcome / gift angle] + [product]
+    e.g. "${niche.toLowerCase()} favor ${product.name.replace(/^Custom\s+/,'').toLowerCase()}"
+
+Output format — table with three columns for each phrase:
+  Phrase | Buyer intent stage | Length class
+
+  Buyer intent stage = problem-aware / solution-aware / purchase-ready
+  Length class       = head term / mid-tail / long-tail
+
+Group the output by pattern (A through E). Do not mix patterns.
+
+  2b. PRIMARY KEYWORD SELECTION
+      Identify the single highest-intent, best-opportunity phrase to
+      lead the title. Confirm it does NOT appear in the "Primary
+      keywords already claimed in this batch" list at the top of this
+      prompt. If it does, select the next-best alternative.
+      Justify the pick in 2 sentences.
+
+  2c. SECONDARY KEYWORDS
+      Select exactly 4 secondary keywords to weave naturally into the
+      description. List them and state which description section each
+      will appear in (hook, what you get, why us, FAQ, or CTA).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 3 — ETSY LISTING TITLE
+
+Write ONE optimised Etsy title following ALL rules below simultaneously:
+  — Exactly 13–15 words (count every word — do not go under or over)
+  — Maximum 140 characters including spaces
+  — Lead with the PRIMARY KEYWORD identified in Step 2
+  — Include the niche trigger ${niche} naturally within the title
+  — Include the style variant ${style} naturally within the title
+  — Include one concrete USP (e.g. fast shipping, free design, bulk ready)
+  — NO word may appear more than once in the same title
+     (exempt: a, an, the, for, and, with, of, to, your)
+  — Must read as natural English — not a keyword dump
+  — No ALL CAPS words, no special characters except commas and dashes
+
+STEP 3a — FRONT-LOADING CHECK
+The primary keyword PLUS one high-intent modifier must both appear
+within the first 40 characters of the title. Etsy's search algorithm
+weights the first 40 characters heavily. Show the exact first 40
+characters of your title as a separate line and confirm both elements
+are present.
+
+STEP 3b — MOBILE TRUNCATION CHECK
+On mobile search results Etsy truncates titles around 70 characters.
+Show the first 70 characters of your title as a separate line and
+confirm the truncated fragment still reads as a coherent phrase a
+buyer would click. If it truncates in the middle of a broken phrase,
+rewrite the title and re-run both checks.
+
+Output format:
+  TITLE: [your title here]
+  First 40 chars: [the first 40 characters]
+    Primary keyword present: YES / NO
+    High-intent modifier present: YES / NO
+  First 70 chars: [the first 70 characters]
+    Reads as coherent phrase: YES / NO
+  Word count: [N] words
+  Character count: [N] characters
+  Repeated word check: PASS / FAIL
+  Cannibalisation note: [one sentence — does this title compete with any
+  other listing in this batch? If yes, state how it differs]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 4 — ALL 13 ETSY TAGS
+
+Strategy choice: all 13 tags must be multi-word long-tail phrases.
+Etsy permits single-word tags but they waste slot equity against
+competition — do not use them.
+
+Provide exactly 13 tags following ALL rules below simultaneously:
+  — Every tag minimum 2 words (strategy rule above)
+  — Every tag maximum 20 characters including spaces
+  — Every tag must be a long-tail buyer search phrase — what a
+    ready-to-buy customer would actually type into Etsy search
+  — No tag may appear in any other listing in this batch
+  — No tag may repeat a word combination already used in another tag
+    within this same listing
+  — Prioritise transactional intent phrases over descriptive ones
+    (e.g. "bulk wedding pins" beats "enamel pin set")
+  — Cover a spread of angles: product type, niche, occasion, style,
+    buyer type, use case, customisation
+
+Output format — number each tag and show character count in brackets:
+  1.  [tag] ([N] chars)
+  2.  [tag] ([N] chars)
+  3.  [tag] ([N] chars)
+  4.  [tag] ([N] chars)
+  5.  [tag] ([N] chars)
+  6.  [tag] ([N] chars)
+  7.  [tag] ([N] chars)
+  8.  [tag] ([N] chars)
+  9.  [tag] ([N] chars)
+  10. [tag] ([N] chars)
+  11. [tag] ([N] chars)
+  12. [tag] ([N] chars)
+  13. [tag] ([N] chars)
+
+After the list provide:
+  — Tagging strategy (2 sentences: what keyword clusters these 13 tags
+    cover and why this set maximises search surface area for ${niche}
+    buyers)
+  — Self-audit: confirm each tag is 2+ words and 20 characters or under.
+    If any tag fails either rule, fix it before outputting. State:
+    "All 13 tags pass audit" or list corrections made.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 4.5 — LISTING ATTRIBUTES
+
+Recommend exact values for every applicable Etsy attribute for this
+${product.name} listing targeting ${niche} buyers:
+
+  - Occasion:        [value]
+  - Recipient:       [value]
+  - Holiday:         [value or N/A]
+  - Primary color:   [value]
+  - Style:           [value]
+  - Craft type:      [value if applicable, otherwise N/A]
+  - Who made it:     I did / A member of my shop / Another company
+  - What is it:      Finished product / Supply
+  - When was it made: [value]
+
+For each attribute provide one line explaining why this value
+maximises search match for the ${niche} buyer. If an attribute does
+not apply to ${product.name}, mark it N/A with a one-line reason.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 5 — LISTING DESCRIPTION (450–600 words)
+
+Structure the description in this exact order:
+
+  [HOOK]
+  First 160 characters must contain the primary keyword and niche
+  trigger. This is what Etsy shows in the search snippet — make it
+  compelling and specific. No generic openers.
+
+  [WHAT YOU GET]
+  5–7 bullet points. Each bullet must naturally embed one secondary
+  keyword. Focus on what the buyer receives, not what you do.
+
+  [WHY US]
+  3 USPs drawn directly from seller specs above, framed specifically
+  for the ${niche} buyer. Connect each USP to a real buyer pain point.
+    - ${shared.design.includes('free') ? 'Free in-house design team' : shared.design} — frame for ${niche} buyer
+    - ${shared.prodTime} production + ${shared.shipping.replace(/^USA\s*—\s*/, '')} — frame as deadline safety
+    - Low ${shared.moq} MOQ — frame as accessible for small events or first orders
+
+  [HOW TO ORDER]
+  3-step numbered process. Simple, confidence-building, friction-removing.
+
+  [FAQ]
+  3 questions a ${niche} buyer would actually ask — not generic product
+  questions. Answers must be direct and under 3 sentences each.
+
+  [CTA]
+  Urgency-anchored closing statement. Reference the ${shared.prodTime}
+  production time and ${shared.shipping} shipping. Give a concrete
+  example order deadline (e.g. "Order by [date] for delivery before
+  [event]").
+
+Tone rules:
+  — Warm, professional, confident
+  — No hollow filler phrases (banned: "look no further", "you've come
+    to the right place", "perfect for any occasion", "high quality")
+  — No keyword stuffing — every keyword must read naturally in context
+  — No exclamation marks in every sentence — maximum 2 per description
+  — Write for the ${niche} buyer specifically, not a generic audience
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 6 — THUMBNAIL CONCEPT
+
+Describe the ideal hero image for this listing in 4–5 sentences covering:
+  — What is shown in frame (product, props, quantity displayed)
+  — Background choice and why it beats competitor thumbnails
+  — Lighting style (natural / studio / lifestyle)
+  — Text overlay: exact wording, placement, font style suggestion
+  — One sentence on why this specific composition triggers a click
+    from a ${niche} buyer scrolling Etsy search results
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 7 — PRICING RECOMMENDATION
+
+PRICE DATA HANDLING:
+${hasPrice
+  ? `Seller-provided price range: "${shared.price}". Use this as the anchor.`
+  : (urls.length
+      ? `No seller price range provided. Derive a price band from the
+competitor URLs analysed in Step 1.`
+      : `No seller price range provided and no competitor URLs supplied.
+State exactly: "insufficient data for pricing recommendation — seller
+must provide price range or 3+ competitor URLs" and skip this step
+entirely. Do not invent a price band from general knowledge.`)}
+
+${hasPrice || urls.length ? `Recommend:
+  - Launch price: attracts first reviews, competitive entry point
+    + one-sentence conversion psychology reason
+  - Standard price: after 10+ reviews are established
+    + one-sentence conversion psychology reason
+  - Bulk tier pricing: 3 quantity breaks if applicable to this product
+    + one-sentence reason for the tier structure chosen` : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 8 — LISTING AUDIT CHECKLIST
+
+Before finalising, verify every item below and mark PASS or FAIL:
+
+  [ ] Step 0 market brief covers all 5 required points
+  [ ] Step 0 is correctly labelled competitor-verified OR unverified
+  [ ] Step 1 flags any URL fetch failures explicitly (no fabrication)
+  [ ] Step 2 phrases are distributed across all 5 structural patterns
+  [ ] Step 2 does NOT include fake volume or competition metrics
+  [ ] Primary keyword does not collide with any claimed-keyword above
+  [ ] Title is exactly 13–15 words
+  [ ] Title is under 140 characters
+  [ ] Title leads with primary keyword from Step 2
+  [ ] First 40 chars contain primary keyword + high-intent modifier
+  [ ] First 70 chars read as a coherent mobile-truncated phrase
+  [ ] No word repeated in title (exempt: a, an, the, for, and, with,
+      of, to, your)
+  [ ] All 13 tags are present and numbered
+  [ ] Every tag is minimum 2 words
+  [ ] Every tag is maximum 20 characters including spaces
+  [ ] No tag repeated from any other listing in this batch
+  [ ] Step 4.5 covers every applicable Etsy attribute with rationale
+  [ ] First 160 characters of description contain primary keyword
+  [ ] Niche trigger ${niche} appears in both title and description
+  [ ] Production time and shipping time stated in description
+  [ ] CTA includes a concrete order deadline reference
+  [ ] No banned filler phrases appear anywhere in the description
+  [ ] Thumbnail concept addresses ${niche} buyer's emotional trigger
+  [ ] Step 7 pricing uses seller range OR competitor URLs — NOT fabricated
+
+If any item is FAIL — fix it before outputting the final listing.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+FINAL LINE:
+"LISTING ${listingNum} UNIQUE ANGLE: [one sentence — what makes this
+listing impossible to confuse with any other listing in this batch]"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GLOBAL OUTPUT RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+— Complete all steps (0 through 8) fully before stopping
+— Label every step clearly
+— Do not skip or abbreviate any step
+— Do not add commentary outside the steps
+— Do not invent data you cannot verify (search volumes, competitor
+  details for URLs that failed to fetch, prices without seller input
+  or competitor URLs)
+— If this is part of a multi-listing batch: after completing Step 8
+  and the Final Line, stop and write exactly:
+  "LISTING ${listingNum} COMPLETE — confirm to proceed to listing ${nextListing}"
+  Do not begin the next listing until confirmed.`;
+  }
+
+  function buildBatchInstructions(count) {
+    return `BATCH INSTRUCTIONS — READ FIRST
+
+You are about to receive ${count} separate Etsy listing prompts. Work
+through them ONE AT A TIME in the order given. For each listing:
+
+  1. Complete ALL 8 steps fully before moving on.
+  2. Do not summarise or skip steps.
+  3. After finishing each listing, stop and write exactly:
+     "LISTING [X] COMPLETE — confirm to proceed to listing [X+1]"
+  4. Wait for my confirmation before starting the next listing.
+
+Keep tags, titles, hooks, and angles globally unique across the entire
+batch — track every tag, primary keyword, and title structure you have
+already used so no two listings collide.
+
+═══════════════════════════════════════════════════════
+
+`;
+  }
+
+  // === Generate ===
+  function generate() {
+    const selectedProds = PRODUCTS.filter(p => state.selected.has(p.id));
+    if (selectedProds.length === 0) { alert('Select at least one product.'); return; }
+    if (state.niches.length === 0) { alert('Add at least one targeted niche or event.'); return; }
+
+    const q = Math.max(1, parseInt(qty.value) || 1);
+    const titles = Array.from(titleWrap.querySelectorAll('input')).map(i => i.value.trim()).filter(Boolean);
+    const uniqueRules = state.rules.filter(r => r.on).map(r => r.text);
+
+    const shared = {
+      moq: moq.value,
+      prodTime: prod.value,
+      shipping: ship.value,
+      design: design.value,
+      price: price.value.trim(),
+      customOpts: cust.value,
+      extra: extra.value.trim(),
+      titles: titles
+    };
+
+    const rawPool = state.kws.length ? state.kws.slice() : ['custom ' + selectedProds[0].name.toLowerCase()];
+    const totalListings = selectedProds.length * q;
+
+    // --- FIX 6: shuffle-once-per-batch + sequential non-overlapping distribution ---
+    const shuffled = rawPool.slice();
+    for (let k = shuffled.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      const tmp = shuffled[k]; shuffled[k] = shuffled[j]; shuffled[j] = tmp;
+    }
+
+    const allocations = [];
+    if (shuffled.length >= totalListings) {
+      const perListing = Math.ceil(shuffled.length / totalListings);
+      for (let l = 0; l < totalListings; l++) {
+        allocations.push(shuffled.slice(l * perListing, (l + 1) * perListing));
+      }
+    } else {
+      for (let l = 0; l < totalListings; l++) {
+        allocations.push(l < shuffled.length ? [shuffled[l]] : []);
+      }
+    }
+
+    // --- FIX 5: primary-keyword-claimed registry (proxy = first seed assigned) ---
+    const claimedSeeds = [];
+    prompts = [];
+    let globalNum = 0;
+
+    selectedProds.forEach(product => {
+      for (let i = 0; i < q; i++) {
+        globalNum++;
+        const listingIdx = globalNum - 1;
+        const niche = state.niches[i % state.niches.length];
+        const style = product.styles[i % product.styles.length];
+        const material = product.materials[i % product.materials.length];
+        const assignedKws = allocations[listingIdx] || [];
+        const needsSeedExpansion = assignedKws.length === 0;
+        const shortWord = product.name.replace(/^Custom\s+/, '').split(' ')[0];
+
+        const text = buildPrompt(
+          globalNum, totalListings, product, niche, style, material,
+          assignedKws, uniqueRules, shared,
+          claimedSeeds.slice(),
+          needsSeedExpansion
+        );
+
+        prompts.push({ label: shortWord + ' #' + (i+1), text });
+
+        // after building, register this listing's proxy seed for later listings to see
+        claimedSeeds.push(
+          assignedKws.length > 0
+            ? assignedKws[0]
+            : `[listing ${globalNum} — expand from niche "${niche}"]`
+        );
+      }
+    });
+
+    renderOutput(selectedProds.length, state.niches.length, titles.length);
+  }
+
+  function renderOutput(prodCount, nicheCount, titleCount) {
+    const out = document.getElementById('output');
+    out.style.display = 'block';
+    document.getElementById('count').textContent = `(${prompts.length} total)`;
+    const tabs = document.getElementById('tabs');
+    tabs.innerHTML = '';
+    prompts.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tab' + (i === 0 ? ' active' : '');
+      b.textContent = p.label;
+      b.onclick = () => switchTab(i);
+      tabs.appendChild(b);
+    });
+    activeTab = 0;
+    document.getElementById('outbox').textContent = prompts[0].text;
+    document.getElementById('status').textContent = `${prompts.length} unique listing prompts generated across ${prodCount} products — ${nicheCount} niches covered · ${titleCount} competitor titles embedded`;
+    out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function switchTab(i) {
+    activeTab = i;
+    const tabs = document.getElementById('tabs').children;
+    for (let j = 0; j < tabs.length; j++) tabs[j].classList.toggle('active', j === i);
+    document.getElementById('outbox').textContent = prompts[i].text;
+  }
+
+  function flash(msg) {
+    const f = document.getElementById('flash');
+    f.textContent = msg;
+    setTimeout(() => { f.textContent = ''; }, 2500);
+  }
+
+  function joinAll() {
+    const sep = '\n\n' + '═'.repeat(60) + '\n\n';
+    return prompts.map(p => p.text).join(sep);
+  }
+
+  document.getElementById('go').onclick = generate;
+
+  document.getElementById('copy-one').onclick = () => {
+    if (!prompts.length) return;
+    navigator.clipboard.writeText(prompts[activeTab].text).then(() => flash('✓ Prompt copied'));
+  };
+
+  document.getElementById('copy-all').onclick = () => {
+    if (!prompts.length) return;
+    navigator.clipboard.writeText(joinAll()).then(() => flash(`✓ All ${prompts.length} prompts copied`));
+  };
+
+  document.getElementById('copy-batch').onclick = () => {
+    if (!prompts.length) return;
+    const text = prompts.length === 1
+      ? prompts[0].text
+      : buildBatchInstructions(prompts.length) + joinAll();
+    navigator.clipboard.writeText(text).then(() => flash(`✓ Batch + instructions copied — paste into Claude`));
+  };
+
+  document.getElementById('download').onclick = () => {
+    if (!prompts.length) return;
+    const text = prompts.length === 1
+      ? prompts[0].text
+      : buildBatchInstructions(prompts.length) + joinAll();
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `printvow-listings-${stamp}-${prompts.length}prompts.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    flash(`✓ Downloaded ${prompts.length} prompts as .txt`);
+  };
+})();
+</script>
+
+</body>
+</html>
